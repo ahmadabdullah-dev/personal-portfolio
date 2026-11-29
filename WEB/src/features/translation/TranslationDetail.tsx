@@ -12,6 +12,7 @@ import {
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useCurrentUser } from "../../lib/hooks/useUser";
 import { useGetTranslationBySlug } from "../../lib/hooks/useTranslation";
+import DeleteTranslation from "./DeleteTranslation";
 //import DeleteTranslation from "./DeleteTranslation";
 
 const fade =
@@ -123,7 +124,7 @@ export default function TranslationDetails() {
             Update translation
           </Button>
 
-        {/* <DeleteTranslation id={translation.id} /> */} 
+         <DeleteTranslation id={translation.id} /> 
         </Box>
       )}
 
