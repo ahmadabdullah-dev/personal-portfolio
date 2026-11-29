@@ -116,7 +116,7 @@ export default function TranslationDetails() {
             variant="outlined"
             onClick={() =>
               navigate(
-                `/translation/update/${encodeURIComponent(translation.id!)}`,
+                `/translation/update/${encodeURIComponent(translation.slug!)}`,
               )
             }
           >
