@@ -1,18 +1,35 @@
-import { Box, Divider, Typography } from "@mui/material";
+import { Box, IconButton, Typography } from "@mui/material";
+import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
+import { Link } from "react-router";
+
 export default function Footer() {
   return (
     <Box
       component="footer"
       sx={{
-        py: 3,
         mt: "auto",
-        textAlign: "center",
+        py: 2,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 1,
+        borderTop: 1,
+        borderColor: "divider",
       }}
     >
-      <Divider sx={{ borderWidth: 2, borderColor: "primary.main" }} />
-      <Typography variant="body1" color="text.secondary" sx={{ mt: 2 }}>
+      <Typography variant="body2" color="text.secondary">
         © {new Date().getFullYear()} Ahmad Abdullah. All rights reserved.
       </Typography>
+
+      <IconButton
+        component={Link}
+        to="/admin"
+        aria-label="Admin"
+        size="small"
+        sx={{ color: "text.secondary", "&:hover": { color: "secondary.main" } }}
+      >
+        <AdminPanelSettingsOutlinedIcon fontSize="small" />
+      </IconButton>
     </Box>
   );
 }
