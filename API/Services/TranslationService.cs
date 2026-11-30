@@ -200,7 +200,6 @@ public class TranslationService : ITranslationService
         }
         return Result<string>.Success("Translation updated successfully.");
     }
-
     public async Task<Result<TranslationDto>> GetTranslationBySlugAsync(string slug, CancellationToken ct)
     {
         var translation = await _translationRepository.GetBySlugAsync(slug, ct);
