@@ -226,5 +226,9 @@ public class TranslationService : ITranslationService
         };
         return Result<TranslationDto>.Success(dto);
     }
+    public async Task<bool> IsTranslationExistAsync(string id, CancellationToken ct)
+    {
+        return await _translationRepository.IsExistsAsync(id, ct);
+    }
 
 }

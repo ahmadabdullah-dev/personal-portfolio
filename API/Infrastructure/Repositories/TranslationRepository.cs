@@ -18,4 +18,8 @@ public class TranslationRepository : BaseRepository<Translation>, ITranslationRe
     {
         return await DbSet.SingleAsync(t => t.Slug == slug, ct);
     }
+    public async Task<bool> IsExistsAsync(string id, CancellationToken ct = default)
+    {
+        return await DbSet.AnyAsync(t => t.Id == id, ct);
+    }
 }
