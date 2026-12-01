@@ -103,6 +103,6 @@ public class TranslationSampleService : ITranslationSampleService
         }
     
 
-        return Result<string>.Success(translationSample.Id);
+        return Result<string>.Success("Translation sample added successfully");
     }        
 }
