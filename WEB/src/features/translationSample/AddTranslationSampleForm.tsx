@@ -1,0 +1,637 @@
+import { useEffect, useMemo, useState } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Container,
+  FormControlLabel,
+  Paper,
+  Stack,
+  Switch,
+  TextField,
+  Typography,
+} from "@mui/material";
+import type { AddTranslationSampleDto } from "../../lib/types/translationSample";
+import { useAddTranslationSample } from "../../lib/hooks/useTranslationSample";
+
+type FormValues = Omit<AddTranslationSampleDto, "translationId">;
+
+type Props = {
+  translationId: string;
+};
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const DOCUMENT_TYPES = [
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+];
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const defaultValues: FormValues = {
+  title: "",
+  slug: "",
+  summary: "",
+  client: "",
+  isClientConfidential: false,
+  industry: "",
+  contentType: "",
+  completedOn: "",
+  clientTestimonial: "",
+  sourceText: "",
+  translatedText: "",
+  sourceWordCount: null,
+  challenges: "",
+  approach: "",
+  document: null,
+  image: null,
+  isFeatured: false,
+  isPublished: true,
+  displayOrder: 0,
+};
+
+const emptyToUndefined = (value?: string | null) => {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+};
+
+export default function AddTranslationSampleForm({ translationId }: Props) {
+  const { mutate, isPending } = useAddTranslationSample();
+  const [feedback, setFeedback] = useState<{
+    severity: "success" | "error";
+    message: string;
+  } | null>(null);
+
+  const { control, handleSubmit, reset } = useForm<FormValues>({
+    defaultValues,
+  });
+
+  const image = useWatch({ control, name: "image" });
+  const document = useWatch({ control, name: "document" });
+
+  const preview = useMemo(
+    () => (image ? URL.createObjectURL(image) : null),
+    [image],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  const onSubmit = (values: FormValues) => {
+    setFeedback(null);
+
+    mutate(
+      {
+        translationId,
+        title: values.title.trim(),
+        slug: emptyToUndefined(values.slug),
+        summary: emptyToUndefined(values.summary),
+        client: emptyToUndefined(values.client),
+        isClientConfidential: values.isClientConfidential ?? false,
+        industry: emptyToUndefined(values.industry),
+        contentType: emptyToUndefined(values.contentType),
+        completedOn: emptyToUndefined(values.completedOn),
+        clientTestimonial: emptyToUndefined(values.clientTestimonial),
+        sourceText: emptyToUndefined(values.sourceText),
+        translatedText: emptyToUndefined(values.translatedText),
+        sourceWordCount: values.sourceWordCount ?? undefined,
+        challenges: emptyToUndefined(values.challenges),
+        approach: emptyToUndefined(values.approach),
+        document: values.document ?? null,
+        image: values.image ?? null,
+        isFeatured: values.isFeatured ?? false,
+        isPublished: values.isPublished ?? true,
+        displayOrder: values.displayOrder ?? 0,
+      },
+      {
+        onSuccess: (data) => {
+          reset(defaultValues);
+          setFeedback({
+            severity: "success",
+            message: (data as { message?: string })?.message ?? String(data),
+          });
+        },
+        onError: (error) =>
+          setFeedback({ severity: "error", message: error.message }),
+      },
+    );
+  };
+
+  return (
+    <Container maxWidth="sm" sx={{ py: 8 }}>
+      <Typography variant="h3" sx={{ mb: 4 }}>
+        Add translation sample
+      </Typography>
+
+      <Paper
+        component="form"
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+        sx={{ p: 4, border: 1, borderColor: "divider" }}
+      >
+        <Stack spacing={3}>
+          {feedback && (
+            <Alert
+              severity={feedback.severity}
+              onClose={() => setFeedback(null)}
+            >
+              {feedback.message}
+            </Alert>
+          )}
+
+          <Controller
+            name="title"
+            control={control}
+            rules={{
+              required: "Title is required",
+              maxLength: { value: 200, message: "Use 200 characters or fewer" },
+            }}
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                label="Title"
+                fullWidth
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="slug"
+            control={control}
+            rules={{
+              maxLength: { value: 200, message: "Use 200 characters or fewer" },
+              pattern: {
+                value: SLUG_PATTERN,
+                message: "Lowercase letters, numbers and hyphens only",
+              },
+            }}
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                value={field.value ?? ""}
+                label="Slug"
+                fullWidth
+                error={!!fieldState.error}
+                helperText={
+                  fieldState.error?.message ??
+                  "Optional. Generated from the title if empty"
+                }
+              />
+            )}
+          />
+
+          <Controller
+            name="summary"
+            control={control}
+            rules={{
+              maxLength: {
+                value: 1000,
+                message: "Use 1000 characters or fewer",
+              },
+            }}
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                value={field.value ?? ""}
+                label="Summary"
+                fullWidth
+                multiline
+                minRows={3}
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={3}>
+            <Controller
+              name="client"
+              control={control}
+              rules={{
+                maxLength: {
+                  value: 200,
+                  message: "Use 200 characters or fewer",
+                },
+              }}
+              render={({ field, fieldState }) => (
+                <TextField
+                  {...field}
+                  value={field.value ?? ""}
+                  label="Client"
+                  fullWidth
+                  error={!!fieldState.error}
+                  helperText={fieldState.error?.message}
+                />
+              )}
+            />
+
+            <Controller
+              name="completedOn"
+              control={control}
+              render={({ field, fieldState }) => (
+                <TextField
+                  {...field}
+                  value={field.value ?? ""}
+                  label="Completed on"
+                  type="date"
+                  fullWidth
+                  slotProps={{ inputLabel: { shrink: true } }}
+                  error={!!fieldState.error}
+                  helperText={fieldState.error?.message}
+                />
+              )}
+            />
+          </Stack>
+
+          <Controller
+            name="isClientConfidential"
+            control={control}
+            render={({ field }) => (
+              <FormControlLabel
+                label="Client is confidential"
+                control={
+                  <Switch
+                    checked={!!field.value}
+                    onChange={(_, checked) => field.onChange(checked)}
+                  />
+                }
+              />
+            )}
+          />
+
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={3}>
+            <Controller
+              name="industry"
+              control={control}
+              rules={{
+                maxLength: {
+                  value: 100,
+                  message: "Use 100 characters or fewer",
+                },
+              }}
+              render={({ field, fieldState }) => (
+                <TextField
+                  {...field}
+                  value={field.value ?? ""}
+                  label="Industry"
+                  fullWidth
+                  error={!!fieldState.error}
+                  helperText={fieldState.error?.message ?? "e.g. Legal"}
+                />
+              )}
+            />
+
+            <Controller
+              name="contentType"
+              control={control}
+              rules={{
+                maxLength: {
+                  value: 100,
+                  message: "Use 100 characters or fewer",
+                },
+              }}
+              render={({ field, fieldState }) => (
+                <TextField
+                  {...field}
+                  value={field.value ?? ""}
+                  label="Content type"
+                  fullWidth
+                  error={!!fieldState.error}
+                  helperText={fieldState.error?.message ?? "e.g. Contract"}
+                />
+              )}
+            />
+          </Stack>
+
+          <Controller
+            name="clientTestimonial"
+            control={control}
+            rules={{
+              maxLength: {
+                value: 2000,
+                message: "Use 2000 characters or fewer",
+              },
+            }}
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                value={field.value ?? ""}
+                label="Client testimonial"
+                fullWidth
+                multiline
+                minRows={3}
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="sourceText"
+            control={control}
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                value={field.value ?? ""}
+                label="Source text"
+                fullWidth
+                multiline
+                minRows={5}
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="translatedText"
+            control={control}
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                value={field.value ?? ""}
+                label="Translated text"
+                fullWidth
+                multiline
+                minRows={5}
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="sourceWordCount"
+            control={control}
+            rules={{
+              min: { value: 0, message: "Word count cannot be negative" },
+              validate: (v) =>
+                v == null ||
+                Number.isInteger(v) ||
+                "Word count must be a whole number",
+            }}
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                value={field.value ?? ""}
+                onChange={(e) =>
+                  field.onChange(
+                    e.target.value === "" ? null : Number(e.target.value),
+                  )
+                }
+                label="Source word count"
+                type="number"
+                fullWidth
+                slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="challenges"
+            control={control}
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                value={field.value ?? ""}
+                label="Challenges"
+                fullWidth
+                multiline
+                minRows={3}
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="approach"
+            control={control}
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                value={field.value ?? ""}
+                label="Approach"
+                fullWidth
+                multiline
+                minRows={3}
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="displayOrder"
+            control={control}
+            rules={{
+              min: { value: 0, message: "Display order cannot be negative" },
+              validate: (v) =>
+                Number.isInteger(v ?? 0) ||
+                "Display order must be a whole number",
+            }}
+            render={({ field, fieldState }) => (
+              <TextField
+                {...field}
+                value={field.value ?? 0}
+                onChange={(e) =>
+                  field.onChange(
+                    e.target.value === "" ? 0 : Number(e.target.value),
+                  )
+                }
+                label="Display order"
+                type="number"
+                fullWidth
+                error={!!fieldState.error}
+                helperText={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <Stack direction="row" spacing={4}>
+            <Controller
+              name="isPublished"
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  label="Published"
+                  control={
+                    <Switch
+                      checked={!!field.value}
+                      onChange={(_, checked) => field.onChange(checked)}
+                    />
+                  }
+                />
+              )}
+            />
+
+            <Controller
+              name="isFeatured"
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  label="Featured"
+                  control={
+                    <Switch
+                      checked={!!field.value}
+                      onChange={(_, checked) => field.onChange(checked)}
+                    />
+                  }
+                />
+              )}
+            />
+          </Stack>
+
+          <Controller
+            name="document"
+            control={control}
+            rules={{
+              validate: (file) => {
+                if (!file) return true;
+                if (!DOCUMENT_TYPES.includes(file.type))
+                  return "Use a PDF or Word document";
+                if (file.size > MAX_DOCUMENT_SIZE)
+                  return "Document must be 10 MB or smaller";
+                return true;
+              },
+            }}
+            render={({ field: { onChange }, fieldState }) => (
+              <Box>
+                <Stack
+                  direction="row"
+                  spacing={2}
+                  sx={{ alignItems: "center" }}
+                >
+                  <Button component="label" variant="outlined" color="inherit">
+                    {document ? "Change document" : "Choose document"}
+                    <input
+                      hidden
+                      type="file"
+                      accept={DOCUMENT_TYPES.join(",")}
+                      onChange={(e) => {
+                        onChange(e.target.files?.[0] ?? null);
+                        e.target.value = "";
+                      }}
+                    />
+                  </Button>
+
+                  {document && (
+                    <>
+                      <Typography
+                        variant="body2"
+                        noWrap
+                        sx={{ flex: 1, minWidth: 0 }}
+                      >
+                        {document.name}
+                      </Typography>
+                      <Button color="inherit" onClick={() => onChange(null)}>
+                        Remove
+                      </Button>
+                    </>
+                  )}
+                </Stack>
+
+                <Typography
+                  variant="caption"
+                  color={fieldState.error ? "error" : "text.secondary"}
+                  sx={{ display: "block", mt: 1 }}
+                >
+                  {fieldState.error?.message ??
+                    "Optional. PDF or Word, up to 10 MB."}
+                </Typography>
+              </Box>
+            )}
+          />
+
+          <Controller
+            name="image"
+            control={control}
+            rules={{
+              validate: (file) => {
+                if (!file) return true;
+                if (!IMAGE_TYPES.includes(file.type))
+                  return "Use a JPG, PNG or WEBP image";
+                if (file.size > MAX_IMAGE_SIZE)
+                  return "Image must be 5 MB or smaller";
+                return true;
+              },
+            }}
+            render={({ field: { onChange }, fieldState }) => (
+              <Box>
+                {preview && (
+                  <Box
+                    component="img"
+                    src={preview}
+                    alt="Selected sample cover"
+                    sx={{
+                      display: "block",
+                      width: "100%",
+                      maxHeight: 240,
+                      objectFit: "contain",
+                      mb: 2,
+                      border: 1,
+                      borderColor: "divider",
+                    }}
+                  />
+                )}
+
+                <Stack direction="row" spacing={2}>
+                  <Button component="label" variant="outlined" color="inherit">
+                    {preview ? "Change image" : "Choose image"}
+                    <input
+                      hidden
+                      type="file"
+                      accept={IMAGE_TYPES.join(",")}
+                      onChange={(e) => {
+                        onChange(e.target.files?.[0] ?? null);
+                        e.target.value = "";
+                      }}
+                    />
+                  </Button>
+
+                  {preview && (
+                    <Button color="inherit" onClick={() => onChange(null)}>
+                      Remove
+                    </Button>
+                  )}
+                </Stack>
+
+                <Typography
+                  variant="caption"
+                  color={fieldState.error ? "error" : "text.secondary"}
+                  sx={{ display: "block", mt: 1 }}
+                >
+                  {fieldState.error?.message ??
+                    "Optional. JPG, PNG or WEBP, up to 5 MB."}
+                </Typography>
+              </Box>
+            )}
+          />
+
+          <Button
+            type="submit"
+            variant="contained"
+            size="large"
+            disabled={isPending}
+            startIcon={
+              isPending && <CircularProgress size={18} color="inherit" />
+            }
+          >
+            {isPending ? "Adding sample" : "Add sample"}
+          </Button>
+        </Stack>
+      </Paper>
+    </Container>
+  );
+}

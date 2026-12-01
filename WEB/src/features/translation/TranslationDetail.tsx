@@ -13,7 +13,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useCurrentUser } from "../../lib/hooks/useUser";
 import { useGetTranslationBySlug } from "../../lib/hooks/useTranslation";
 import DeleteTranslation from "./DeleteTranslation";
-//import DeleteTranslation from "./DeleteTranslation";
+import AddTranslationSampleForm from "../translationSample/AddTranslationSampleForm";
 
 const fade =
   "linear-gradient(to top, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0.6) 55%, rgba(8,8,8,0.25) 100%)";
@@ -110,9 +110,11 @@ export default function TranslationDetails() {
       </Button>
 
       {currentUser.data?.role === "Admin" && translation.id && (
-        <Box
+        <Stack
           sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: "16px" }}
         >
+          <Box>
+
           <Button
             variant="outlined"
             onClick={() =>
@@ -124,8 +126,12 @@ export default function TranslationDetails() {
             Update translation
           </Button>
 
-         <DeleteTranslation id={translation.id} /> 
-        </Box>
+          <DeleteTranslation id={translation.id} />
+          </Box>
+        <AddTranslationSampleForm translationId = {translation.id} />
+
+        </Stack>  
+
       )}
 
       <Box component="header" sx={{ mb: "32px", ...headerSx }}>
