@@ -59,9 +59,6 @@ public class UpdateTranslationDto
 public class AddTranslationSampleDto
 {
     [Required]
-    public required string TranslationId { get; set; }
-
-    [Required]
     [StringLength(200)]
     public required string Title { get; set; }
 
