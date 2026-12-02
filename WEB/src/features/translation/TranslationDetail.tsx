@@ -13,7 +13,6 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useCurrentUser } from "../../lib/hooks/useUser";
 import { useGetTranslationBySlug } from "../../lib/hooks/useTranslation";
 import DeleteTranslation from "./DeleteTranslation";
-import AddTranslationSampleForm from "../translationSample/AddTranslationSampleForm";
 
 const fade =
   "linear-gradient(to top, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0.6) 55%, rgba(8,8,8,0.25) 100%)";
@@ -128,8 +127,6 @@ export default function TranslationDetails() {
 
           <DeleteTranslation id={translation.id} />
           </Box>
-        <AddTranslationSampleForm translationId = {translation.id} />
-
         </Stack>  
 
       )}

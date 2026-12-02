@@ -14,13 +14,9 @@ import {
   Typography,
 } from "@mui/material";
 import type { AddTranslationSampleDto } from "../../lib/types/translationSample";
-import { useAddTranslationSample } from "../../lib/hooks/useTranslationSample";
+import { useAddTranslationSample } from "../../lib/hooks/useTranslation";
 
 type FormValues = Omit<AddTranslationSampleDto, "translationId">;
-
-type Props = {
-  translationId: string;
-};
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
@@ -59,7 +55,7 @@ const emptyToUndefined = (value?: string | null) => {
   return trimmed ? trimmed : undefined;
 };
 
-export default function AddTranslationSampleForm({ translationId }: Props) {
+export default function AddTranslationSampleForm() {
   const { mutate, isPending } = useAddTranslationSample();
   const [feedback, setFeedback] = useState<{
     severity: "success" | "error";
@@ -89,7 +85,6 @@ export default function AddTranslationSampleForm({ translationId }: Props) {
 
     mutate(
       {
-        translationId,
         title: values.title.trim(),
         slug: emptyToUndefined(values.slug),
         summary: emptyToUndefined(values.summary),

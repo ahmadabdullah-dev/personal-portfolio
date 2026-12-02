@@ -6,6 +6,7 @@ import type {
   UpdateTranslationDto,
 } from "../types/translation";
 import type { PaginatedList, PaginationParams } from "../types/common";
+import type { AddTranslationSampleDto } from "../types/translationSample";
 
 export const useAddTranslation = () => {
   const queryClient = useQueryClient();
@@ -99,6 +100,25 @@ export const useDeleteTranslation = () => {
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: ["translations"] });
       queryClient.removeQueries({ queryKey: ["translation", id] });
+    },
+  });
+};
+export const useAddTranslationSample = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (creds: AddTranslationSampleDto) => {
+      const response = await agent.post(
+        "/Translation/add-translation-sample",
+        creds,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        },
+      );
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["translation-samples"] });
     },
   });
 };

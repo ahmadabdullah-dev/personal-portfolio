@@ -1,5 +1,4 @@
 export interface AddTranslationSampleDto {
-  translationId: string;
   title: string;
   slug?: string | null;
   summary?: string | null;

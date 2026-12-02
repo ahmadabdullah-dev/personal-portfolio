@@ -6,6 +6,7 @@ import AddSkill from "../skills/AddSkills";
 import DeleteSkill from "../skills/DeleteSkill";
 import AddBlogForm from "../blogs/AddBlogForm";
 import AddTranslationForm from "../translation/AddTranslation";
+import AddTranslationSampleForm from "../translationSample/AddTranslationSampleForm";
 
 export default function AdminDashboard() {
   return (
@@ -33,6 +34,7 @@ export default function AdminDashboard() {
       <DeleteSkill/>
       <AddBlogForm/>
       <AddTranslationForm/>
+      <AddTranslationSampleForm/>
     </Box>
   );
 }
