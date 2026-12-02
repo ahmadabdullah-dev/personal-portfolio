@@ -2,9 +2,6 @@
 
 public class TranslationSample : BaseEntity
 {
-    public required string TranslationId { get; set; }
-    public Translation Translation { get; set; } = null!;
-
     public required string Title { get; set; }
     public string? Slug { get; set; }
     public string? Summary { get; set; }

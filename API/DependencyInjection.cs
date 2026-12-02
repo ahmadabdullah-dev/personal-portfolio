@@ -75,7 +75,6 @@ public static class DependencyInjection
         services.AddScoped<ITranslationRepository, TranslationRepository>();
         services.AddScoped<ITranslationService, TranslationService>();  
         services.AddScoped<ITranslationSampleRepository, TranslationSampleRepository>();
-        services.AddScoped<ITranslationSampleService, TranslationSampleService>();
 
         services.AddDataProtection();
 

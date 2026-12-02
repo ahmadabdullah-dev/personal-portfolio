@@ -49,4 +49,11 @@ public class TranslationController : BaseApiController
         var result = await _translationService.GetTranslationBySlugAsync(slug, ct);
         return HandleResult(result);
     }
+    //[Authorize(Roles = "Admin")]
+    [HttpPost("add-translation-sample")]
+    public async Task<IActionResult> AddTranslationSample([FromForm] AddTranslationSampleDto dto, CancellationToken ct)
+    {
+        var result = await _translationService.AddTranslationSampleAsync(dto, ct);
+        return HandleResult(result);
+    }
 }
