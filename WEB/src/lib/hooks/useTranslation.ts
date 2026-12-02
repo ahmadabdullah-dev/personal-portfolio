@@ -6,7 +6,7 @@ import type {
   UpdateTranslationDto,
 } from "../types/translation";
 import type { PaginatedList, PaginationParams } from "../types/common";
-import type { AddTranslationSampleDto } from "../types/translationSample";
+import type { AddTranslationSampleDto, TranslationSampleDto } from "../types/translationSample";
 
 export const useAddTranslation = () => {
   const queryClient = useQueryClient();
@@ -122,3 +122,16 @@ export const useAddTranslationSample = () => {
     },
   });
 };
+export function useGetTranslationSamples(pagination: PaginationParams) {
+  return useQuery({
+    queryKey: ["translation-samples", pagination],
+    queryFn: async () => {
+      const response = await agent.get<PaginatedList<TranslationSampleDto>>(
+        "/Translation/get-translation-samples",
+        { params: pagination },
+      );
+      return response.data;
+    },
+    retry: false,
+  });
+}
