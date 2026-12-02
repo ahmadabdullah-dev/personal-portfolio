@@ -335,4 +335,38 @@ public class TranslationService : ITranslationService
 
         return Result<string>.Success("Translation sample added successfully");
     }
+    public async Task<Result<PagedList<TranslationSampleDto>>> GetTranslationSamplesAsync(PaginationParams paginationParams, CancellationToken ct)
+    {
+        var translationSamples = await _translationSampleRepository.GetAllAsync(paginationParams, ct);
+        var dtos = new PagedList<TranslationSampleDto>
+        {
+            Items = translationSamples.Items.Select(s => new TranslationSampleDto
+            {
+                Id = s.Id,
+                Title = s.Title,
+                DocumentUrl = s.DocumentUrl,
+                ImageUrl = s.ImageUrl,
+                Slug = s.Slug,
+                Summary = s.Summary,
+                Client = s.Client,
+                IsClientConfidential = s.IsClientConfidential,
+                Industry = s.Industry,
+                ContentType = s.ContentType,
+                CompletedOn = s.CompletedOn,
+                ClientTestimonial = s.ClientTestimonial,
+                SourceText = s.SourceText,
+                TranslatedText = s.TranslatedText,
+                SourceWordCount = s.SourceWordCount,
+                Challenges = s.Challenges,
+                Approach = s.Approach,
+                IsFeatured = s.IsFeatured,
+                IsPublished = s.IsPublished,
+                DisplayOrder = s.DisplayOrder
+            }).ToList(),
+            CurrentPage = translationSamples.CurrentPage,
+            TotalCount = translationSamples.TotalCount,
+            TotalPages = translationSamples.TotalPages
+        };
+        return Result<PagedList<TranslationSampleDto>>.Success(dtos);
+    }
 }

@@ -56,4 +56,10 @@ public class TranslationController : BaseApiController
         var result = await _translationService.AddTranslationSampleAsync(dto, ct);
         return HandleResult(result);
     }
+    [HttpGet("get-translation-samples")]
+    public async Task<IActionResult> GetTranslationSamples([FromQuery] PaginationParams paginationParams, CancellationToken ct)
+    {
+        var result = await _translationService.GetTranslationSamplesAsync(paginationParams, ct);
+        return HandleResult(result);
+    }
 }

@@ -10,5 +10,7 @@ public interface ITranslationService
     Task<Result<TranslationDto>> GetTranslationBySlugAsync(string slug, CancellationToken ct);
     Task<bool> IsTranslationExistAsync(string id, CancellationToken ct);
     Task<Result<string>> AddTranslationSampleAsync(AddTranslationSampleDto dto, CancellationToken ct);
+    Task<Result<PagedList<TranslationSampleDto>>> GetTranslationSamplesAsync(PaginationParams paginationParams, CancellationToken ct);
+
 
 }
