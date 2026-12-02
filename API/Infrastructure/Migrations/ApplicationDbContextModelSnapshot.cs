@@ -291,7 +291,6 @@ namespace API.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("TranslationId")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -502,13 +501,9 @@ namespace API.Infrastructure.Migrations
 
             modelBuilder.Entity("API.Entities.TranslationSample", b =>
                 {
-                    b.HasOne("API.Entities.Translation", "Translation")
+                    b.HasOne("API.Entities.Translation", null)
                         .WithMany("Samples")
-                        .HasForeignKey("TranslationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Translation");
+                        .HasForeignKey("TranslationId");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
