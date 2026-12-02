@@ -9,6 +9,7 @@ public class TranslationRepository : BaseRepository<Translation>, ITranslationRe
     public async override Task<PagedList<Translation>> GetAllAsync(PaginationParams paginationParams, CancellationToken ct)
     {
         var query = DbSet.Where(t => t.IsPublished)
+            .Include(t => t.Samples)
             .AsNoTracking()
             .OrderByDescending(t => t.CreatedAt);
 

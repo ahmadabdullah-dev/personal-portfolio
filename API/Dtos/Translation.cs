@@ -32,6 +32,7 @@ public class TranslationDto
     public bool IsFeatured { get; set; }
     public int DisplayOrder { get; set; }
     public string? ImageUrl { get; set; }
+    public List<TranslationSampleDto>? TranslationSamples { get; set; }
 }
 
 

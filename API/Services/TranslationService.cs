@@ -69,8 +69,8 @@ public class TranslationService : ITranslationService
     }
     public async Task<Result<PagedList<TranslationDto>>> GetTranslationsAsync(PaginationParams paginationParams, CancellationToken ct)
     {
-        var translations = await _translationRepository.GetAllAsync(paginationParams,ct);
-      
+        var translations = await _translationRepository.GetAllAsync(paginationParams, ct);
+
         var dtos = new PagedList<TranslationDto>
         {
             Items = translations.Items.Select(t => new TranslationDto
@@ -88,7 +88,31 @@ public class TranslationService : ITranslationService
                 IsPublished = t.IsPublished,
                 IsFeatured = t.IsFeatured,
                 DisplayOrder = t.DisplayOrder,
-                ImageUrl = t.ImageUrl
+                ImageUrl = t.ImageUrl,
+                TranslationSamples = t.Samples.Select(s => new TranslationSampleDto
+                {
+                    Id = s.Id,
+                    TranslationId = t.Id,
+                    Title = s.Title,
+                    Slug = s.Slug,
+                    Summary = s.Summary,
+                    Client = s.Client,
+                    IsClientConfidential = s.IsClientConfidential,
+                    Industry = s.Industry,
+                    ContentType = s.ContentType,
+                    CompletedOn = s.CompletedOn,
+                    ClientTestimonial = s.ClientTestimonial,
+                    SourceText = s.SourceText,
+                    TranslatedText = s.TranslatedText,
+                    SourceWordCount = s.SourceWordCount,
+                    Challenges = s.Challenges,
+                    Approach = s.Approach,
+                    DocumentUrl = s.DocumentUrl,
+                    ImageUrl = s.ImageUrl,
+                    IsFeatured = s.IsFeatured,
+                    IsPublished = s.IsPublished,
+                    DisplayOrder = s.DisplayOrder
+                }).ToList()
             }).ToList(),
 
             CurrentPage = translations.CurrentPage,
