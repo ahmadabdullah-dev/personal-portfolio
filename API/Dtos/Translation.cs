@@ -100,7 +100,6 @@ public class AddTranslationSampleDto
 public class TranslationSampleDto
 {
     public string Id { get; set; } = null!;
-    public string TranslationId { get; set; } = null!;
     public string Title { get; set; } = null!;
     public string? Slug { get; set; }
     public string? Summary { get; set; }

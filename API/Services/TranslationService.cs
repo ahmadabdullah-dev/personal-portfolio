@@ -93,7 +93,6 @@ public class TranslationService : ITranslationService
                 TranslationSamples = t.Samples.Select(s => new TranslationSampleDto
                 {
                     Id = s.Id,
-                    TranslationId = t.Id,
                     Title = s.Title,
                     Slug = s.Slug,
                     Summary = s.Summary,
