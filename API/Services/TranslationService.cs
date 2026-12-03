@@ -89,30 +89,7 @@ public class TranslationService : ITranslationService
                 IsPublished = t.IsPublished,
                 IsFeatured = t.IsFeatured,
                 DisplayOrder = t.DisplayOrder,
-                ImageUrl = t.ImageUrl,
-                TranslationSamples = t.Samples.Select(s => new TranslationSampleDto
-                {
-                    Id = s.Id,
-                    Title = s.Title,
-                    Slug = s.Slug,
-                    Summary = s.Summary,
-                    Client = s.Client,
-                    IsClientConfidential = s.IsClientConfidential,
-                    Industry = s.Industry,
-                    ContentType = s.ContentType,
-                    CompletedOn = s.CompletedOn,
-                    ClientTestimonial = s.ClientTestimonial,
-                    SourceText = s.SourceText,
-                    TranslatedText = s.TranslatedText,
-                    SourceWordCount = s.SourceWordCount,
-                    Challenges = s.Challenges,
-                    Approach = s.Approach,
-                    DocumentUrl = s.DocumentUrl,
-                    ImageUrl = s.ImageUrl,
-                    IsFeatured = s.IsFeatured,
-                    IsPublished = s.IsPublished,
-                    DisplayOrder = s.DisplayOrder
-                }).ToList()
+                ImageUrl = t.ImageUrl
             }).ToList(),
 
             CurrentPage = translations.CurrentPage,
