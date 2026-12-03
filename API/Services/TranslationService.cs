@@ -345,4 +345,9 @@ public class TranslationService : ITranslationService
         };
         return Result<PagedList<TranslationSampleDto>>.Success(dtos);
     }
+    public async Task<bool> IsTranslationSampleExistAsync(string id, CancellationToken ct)
+    {
+        return await _translationSampleRepository.IsExistAsync(id, ct);
+    }
+
 }
