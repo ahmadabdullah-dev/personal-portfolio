@@ -349,5 +349,35 @@ public class TranslationService : ITranslationService
     {
         return await _translationSampleRepository.IsExistAsync(id, ct);
     }
-
+    public async Task<Result<string>> DeleteTranslationSampleAsync(string id, CancellationToken ct)
+    {
+        var translationSample = await _translationSampleRepository.GetByIdAsync(id, ct);
+        
+        if (translationSample is null)
+            return Result<string>.Failure("Translation sample not found", 404);
+        
+        try
+        {
+            if (translationSample.ImagePublicId is not null)
+            {
+                var deleteResult = await _fileService.DeleteFile(translationSample.ImagePublicId);
+                if (!deleteResult.IsSuccess)
+                    _logger.LogWarning($"Failed to delete image {translationSample.ImagePublicId} from cloud storage.");
+            }
+            if (translationSample.DocumentPublicId is not null)
+            {
+                var deleteResult = await _fileService.DeleteFile(translationSample.DocumentPublicId, CloudinaryDotNet.Actions.ResourceType.Raw);
+                if (!deleteResult.IsSuccess)
+                    _logger.LogWarning($"Failed to delete document {translationSample.DocumentPublicId} from cloud storage.");
+            }
+            _translationSampleRepository.Remove(translationSample);
+            await _translationSampleRepository.SaveChangesAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "An error occurred while deleting the translation sample.");
+            return Result<string>.Failure("An error occurred while deleting the translation sample.", 400);
+        }
+        return Result<string>.Success("Translation sample deleted successfully.");
+    }
 }
