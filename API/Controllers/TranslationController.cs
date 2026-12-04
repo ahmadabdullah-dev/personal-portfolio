@@ -69,4 +69,11 @@ public class TranslationController : BaseApiController
         var result = await _translationService.DeleteTranslationSampleAsync(id, ct);
         return HandleResult(result);
     }
+    //[Authorize(Roles = "Admin")]
+    [HttpPut("update-translation-sample")]
+    public async Task<IActionResult> UpdateTranslationSample([FromForm] UpdateTranslationSampleDto dto, CancellationToken ct)
+    {
+        var result = await _translationService.UpdateTranslationSampleAsync(dto, ct);
+        return HandleResult(result);
+    }
 }

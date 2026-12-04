@@ -1,4 +1,6 @@
-﻿namespace API.Services;
+﻿using Microsoft.EntityFrameworkCore;
+
+namespace API.Services;
 
 public class TranslationService : ITranslationService
 {
@@ -379,5 +381,99 @@ public class TranslationService : ITranslationService
             return Result<string>.Failure("An error occurred while deleting the translation sample.", 400);
         }
         return Result<string>.Success("Translation sample deleted successfully.");
+    }
+    public async Task<Result<string>> UpdateTranslationSampleAsync(UpdateTranslationSampleDto dto, CancellationToken ct)
+    {
+        var sample = await _translationSampleRepository.GetByIdAsync(dto.Id, ct);
+       
+        if (sample is null)
+            return Result<string>.Failure("Translation sample not found", 404);
+
+        if (!string.IsNullOrWhiteSpace(dto.Slug) && dto.Slug != sample.Slug)
+        {
+      
+            sample.Slug = dto.Slug;
+        }
+
+        string? oldImageId = null, oldDocId = null;
+        string? newImageId = null, newDocId = null;
+
+        if (dto.Image is not null)
+        {
+            var upload = await _fileService.UploadImage(dto.Image);
+            if (!upload.IsSuccess)
+                return Result<string>.Failure(upload.Error!, 400);
+
+            oldImageId = sample.ImagePublicId;
+            newImageId = upload.Value!.PublicId;
+            sample.ImageUrl = upload.Value.Url;
+            sample.ImagePublicId = newImageId;
+        }
+
+        if (dto.Document is not null)
+        {
+            var upload = await _fileService.UploadRawFile(dto.Document);
+            if (!upload.IsSuccess)
+            {
+                if (newImageId is not null) await _fileService.DeleteFile(newImageId); // roll back
+                return Result<string>.Failure(upload.Error!, 400);
+            }
+
+            oldDocId = sample.DocumentPublicId;
+            newDocId = upload.Value!.PublicId;
+            sample.DocumentUrl = upload.Value.Url;
+            sample.DocumentPublicId = newDocId;
+        }
+
+        if (!string.IsNullOrWhiteSpace(dto.Title))
+            sample.Title = dto.Title;
+
+        sample.Slug = dto.Slug;
+        sample.Summary = dto.Summary;
+        sample.Client = dto.Client;
+        sample.IsClientConfidential = dto.IsClientConfidential;
+        sample.Industry = dto.Industry;
+        sample.ContentType = dto.ContentType;
+        sample.CompletedOn = dto.CompletedOn;
+        sample.ClientTestimonial = dto.ClientTestimonial;
+        sample.SourceText = dto.SourceText;
+        sample.TranslatedText = dto.TranslatedText;
+        sample.SourceWordCount = dto.SourceWordCount;
+        sample.Challenges = dto.Challenges;
+        sample.Approach = dto.Approach;
+        sample.IsFeatured = dto.IsFeatured;
+        sample.IsPublished = dto.IsPublished;
+        sample.DisplayOrder = dto.DisplayOrder;
+
+        try
+        {
+            _translationSampleRepository.Update(sample);
+            await _translationSampleRepository.SaveChangesAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating translation sample {Id}", dto.Id);
+
+            if (newImageId is not null) await _fileService.DeleteFile(newImageId);
+            if (newDocId is not null)
+                await _fileService.DeleteFile(newDocId, CloudinaryDotNet.Actions.ResourceType.Raw);
+
+            return ex is DbUpdateConcurrencyException
+                ? Result<string>.Failure("The record was modified by someone else.", 409)
+                : Result<string>.Failure("An error occurred while updating the translation sample.", 500);
+        }
+
+        if (oldImageId is not null)
+        {
+            var r = await _fileService.DeleteFile(oldImageId);
+            if (!r.IsSuccess) _logger.LogWarning("Failed to delete old image {PublicId}", oldImageId);
+        }
+        if (oldDocId is not null)
+        {
+            var r = await _fileService.DeleteFile(oldDocId, CloudinaryDotNet.Actions.ResourceType.Raw);
+            if (!r.IsSuccess) _logger.LogWarning("Failed to delete old document {PublicId}", oldDocId);
+        }
+
+        return Result<string>.Success("Translation sample updated successfully.");
     }
 }
