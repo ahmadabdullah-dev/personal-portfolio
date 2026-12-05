@@ -14,6 +14,7 @@ import UpdateBlog from "../../features/blogs/UpdateBlog";
 import AllTranslations from "../../features/translation/AllTranslations";
 import TranslationDetails from "../../features/translation/TranslationDetail";
 import UpdateTranslation from "../../features/translation/UpdateTranslation";
+import UpdateTranslationSample from "../../features/translationSample/UpdateTranslationSample";
 
 export const routes = createBrowserRouter([
   {
@@ -37,7 +38,8 @@ export const routes = createBrowserRouter([
             children: [
               { path: "admin", element: <AdminDashboard /> },
               { path: "blog/update/:slug", element: <UpdateBlog /> },
-              { path: "translation/update/:slug", element: <UpdateTranslation /> },
+              { path: "translation/update/:slug", element: <UpdateTranslation />},
+              { path: "translation-sample/update/:slug", element: <UpdateTranslationSample />},
             ],
           },
         ],

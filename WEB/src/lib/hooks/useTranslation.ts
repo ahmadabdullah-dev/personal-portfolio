@@ -6,7 +6,11 @@ import type {
   UpdateTranslationDto,
 } from "../types/translation";
 import type { PaginatedList, PaginationParams } from "../types/common";
-import type { AddTranslationSampleDto, TranslationSampleDto } from "../types/translationSample";
+import type {
+  AddTranslationSampleDto,
+  TranslationSampleDto,
+  UpdateTranslationSampleDto,
+} from "../types/translationSample";
 
 export const useAddTranslation = () => {
   const queryClient = useQueryClient();
@@ -132,6 +136,40 @@ export function useGetTranslationSamples(pagination: PaginationParams) {
       );
       return response.data;
     },
+    retry: false,
+  });
+}
+
+export const useUpdateTranslationSample = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (creds: UpdateTranslationSampleDto) => {
+      const response = await agent.post(
+        "/Translation/update-translation-sample",
+        creds,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        },
+      );
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["translation-samples"] });
+    },
+  });
+};
+export function useGetTranslationSampleBySlug(slug: string) {
+  return useQuery({
+    queryKey: ["translation", slug],
+    queryFn: async () =>
+      agent
+        .get<TranslationSampleDto>(
+          `/Translation/get-translation-sample-by-slug/${encodeURIComponent(slug)}`,
+        )
+        .then((res) => res.data),
+    staleTime: 5 * 60 * 1000,
+    enabled: !!slug,
     retry: false,
   });
 }
