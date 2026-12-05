@@ -10,4 +10,8 @@ public class TranslationSampleRepository : BaseRepository<TranslationSample>, IT
     {
         return await DbSet.AnyAsync(t => t.Id == id, ct);
     }
+    public async Task<TranslationSample?> GetBySlugAsync(string slug, CancellationToken ct)
+    {
+        return await DbSet.FirstOrDefaultAsync(t => t.Slug == slug, ct);
+    }
 }

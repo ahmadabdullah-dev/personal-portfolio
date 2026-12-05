@@ -76,4 +76,10 @@ public class TranslationController : BaseApiController
         var result = await _translationService.UpdateTranslationSampleAsync(dto, ct);
         return HandleResult(result);
     }
+    [HttpGet("get-translation-sample-by-slug/{slug}")]
+    public async Task<IActionResult> GetTranslationSampleBySlug(string slug, CancellationToken ct)
+    {
+        var result = await _translationService.GetTranslationSampleBySlugAsync(slug, ct);
+        return HandleResult(result);
+    }
 }

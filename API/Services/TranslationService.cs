@@ -476,4 +476,35 @@ public class TranslationService : ITranslationService
 
         return Result<string>.Success("Translation sample updated successfully.");
     }
+
+    public async Task<Result<TranslationSampleDto>> GetTranslationSampleBySlugAsync(string slug, CancellationToken ct)
+    {
+        var sample = await _translationSampleRepository.GetBySlugAsync(slug, ct);
+        if (sample is null)
+            return Result<TranslationSampleDto>.Failure("Translation sample not found", 404);
+        var dto = new TranslationSampleDto
+        {
+            Id = sample.Id,
+            Title = sample.Title,
+            Slug = sample.Slug,
+            Summary = sample.Summary,
+            Client = sample.Client,
+            IsClientConfidential = sample.IsClientConfidential,
+            Industry = sample.Industry,
+            ContentType = sample.ContentType,
+            CompletedOn = sample.CompletedOn,
+            ClientTestimonial = sample.ClientTestimonial,
+            SourceText = sample.SourceText,
+            TranslatedText = sample.TranslatedText,
+            SourceWordCount = sample.SourceWordCount,
+            Challenges = sample.Challenges,
+            Approach = sample.Approach,
+            DocumentUrl = sample.DocumentUrl,
+            ImageUrl = sample.ImageUrl,
+            IsFeatured = sample.IsFeatured,
+            IsPublished = sample.IsPublished,
+            DisplayOrder = sample.DisplayOrder
+        };
+        return Result<TranslationSampleDto>.Success(dto);
+    }
 }
