@@ -173,3 +173,19 @@ export function useGetTranslationSampleBySlug(slug: string) {
     retry: false,
   });
 }
+export const useDeleteTranslationSample = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const response = await agent.delete<string>(
+        `/Translation/delete-translation-sample/${encodeURIComponent(id)}`,
+      );
+      return response.data;
+    },
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: ["translation-samples"] });
+      queryClient.removeQueries({ queryKey: ["translation-sample", id] });
+    },
+  });
+};
