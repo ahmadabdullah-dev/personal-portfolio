@@ -15,6 +15,7 @@ import AllTranslations from "../../features/translation/AllTranslations";
 import TranslationDetails from "../../features/translation/TranslationDetail";
 import UpdateTranslation from "../../features/translation/UpdateTranslation";
 import UpdateTranslationSample from "../../features/translationSample/UpdateTranslationSample";
+import TranslationSampleDetails from "../../features/translationSample/TranslationSampleDetail";
 
 export const routes = createBrowserRouter([
   {
@@ -29,6 +30,7 @@ export const routes = createBrowserRouter([
       { path: "login", element: <RequestLoginForm /> },
       { path: "translations", element: <AllTranslations /> },
       { path: "translation/:slug", element: <TranslationDetails /> },
+      { path: "translation-sample/:slug", element: <TranslationSampleDetails /> },
 
       {
         element: <RequireAuth />,
@@ -38,8 +40,14 @@ export const routes = createBrowserRouter([
             children: [
               { path: "admin", element: <AdminDashboard /> },
               { path: "blog/update/:slug", element: <UpdateBlog /> },
-              { path: "translation/update/:slug", element: <UpdateTranslation />},
-              { path: "translation-sample/update/:slug", element: <UpdateTranslationSample />},
+              {
+                path: "translation/update/:slug",
+                element: <UpdateTranslation />,
+              },
+              {
+                path: "translation-sample/update/:slug",
+                element: <UpdateTranslationSample />,
+              },
             ],
           },
         ],

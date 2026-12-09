@@ -28,7 +28,7 @@ export default function DeleteTranslationSample({ id, title }: Props) {
     mutate(id, {
       onSuccess: () => {
         setOpen(false);
-        navigate("/translations", { replace: true });
+        navigate("/", { replace: true });
       },
       onError: (err) => {
         setOpen(false);

@@ -70,7 +70,7 @@ export default function AllTranslationSamplesBanner() {
               >
                 <CardActionArea
                   component={Link}
-                  to={`/translation-samples/${sample.slug}`}
+                  to={`/translation-sample/${sample.slug}`}
                   sx={{
                     height: "100%",
                     display: "flex",
