@@ -1,8 +1,6 @@
 # Personal Brand Portfolio
 
-ASP.NET Core 10 Web API and React portfolio platform for managing developer skills, blog posts, translation services, translation samples, and contact inquiries.
-
-![CI](https://github.com/ahmadabdullah-dev/personal-portfolio/actions/workflows/ci.yml/badge.svg)
+ASP.NET Core 10 Web API and React portfolio platform to show skills, blog posts, translation services, translation samples, and contact inquiries.
 
 ## Features
 
@@ -176,7 +174,3 @@ personal-portfolio/
 ├── .github/workflows/ci.yml    # GitHub Actions CI pipeline
 └── personal-brand-portfolio.slnx
 ```
-
-## Author
-
-Ahmad Abdullah — [https://github.com/ahmadabdullah-dev](https://github.com/ahmadabdullah-dev)
