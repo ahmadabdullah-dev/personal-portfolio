@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace API;
 
@@ -54,6 +55,10 @@ public static class DependencyInjection
                           .AllowCredentials();
                 });
         });
+        services.AddHealthChecks()
+            .AddCheck("self", () => HealthCheckResult.Healthy(), tags: new[] { "live" })
+            .AddDbContextCheck<ApplicationDbContext>(name: "postgres",failureStatus: HealthStatus.Unhealthy,tags: new[] { "ready" });
+
 
         services.Configure<CloudinaryConfigurations>(configuration.GetSection("CloudinaryConfigurations"));
         services.Configure<EmailConfiguration>(configuration.GetSection("EmailConfiguration"));
