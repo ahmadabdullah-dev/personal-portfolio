@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Prometheus;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -43,5 +44,8 @@ app.MapHealthChecks("/health", new HealthCheckOptions
         });
     }
 }).AllowAnonymous();
+
+app.UseHttpMetrics();
+app.MapMetrics();
 
 app.Run();

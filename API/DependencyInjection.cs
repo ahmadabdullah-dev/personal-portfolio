@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Prometheus;
 
 namespace API;
 
@@ -56,9 +57,9 @@ public static class DependencyInjection
                 });
         });
         services.AddHealthChecks()
-            .AddCheck("self", () => HealthCheckResult.Healthy(), tags: new[] { "live" })
-            .AddDbContextCheck<ApplicationDbContext>(name: "postgres",failureStatus: HealthStatus.Unhealthy,tags: new[] { "ready" });
-
+       .AddCheck("self", () => HealthCheckResult.Healthy())
+       .AddDbContextCheck<ApplicationDbContext>("postgres")
+       .ForwardToPrometheus();
 
         services.Configure<CloudinaryConfigurations>(configuration.GetSection("CloudinaryConfigurations"));
         services.Configure<EmailConfiguration>(configuration.GetSection("EmailConfiguration"));
