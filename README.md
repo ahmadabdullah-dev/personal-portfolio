@@ -64,6 +64,18 @@ dotnet user-secrets --project API set "Seed:Admin:Password" "ChangeMe123!"
 
 > The seeded admin password must satisfy Identity policy: at least 8 characters, with uppercase, lowercase, and a digit.
 
+## Monitoring
+
+The API exposes Prometheus metrics at `/metrics` using the `prometheus-net.AspNetCore` package. It reports request counts, request durations, and the health status of the app and database.
+
+```bash
+dotnet run --project API --urls "https://0.0.0.0:7123"
+```
+
+Open https://localhost:7123/metrics to see the metrics.
+
+Prometheus and Grafana can collect and display them. Their configuration is in the `monitoring/` folder:
+
 ### Database Setup
 
 Apply the EF Core migrations from the repository root:
