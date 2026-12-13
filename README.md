@@ -64,18 +64,6 @@ dotnet user-secrets --project API set "Seed:Admin:Password" "ChangeMe123!"
 
 > The seeded admin password must satisfy Identity policy: at least 8 characters, with uppercase, lowercase, and a digit.
 
-## Monitoring
-
-The API exposes Prometheus metrics at `/metrics` using the `prometheus-net.AspNetCore` package. It reports request counts, request durations, and the health status of the app and database.
-
-```bash
-dotnet run --project API --urls "https://0.0.0.0:7123"
-```
-
-Open https://localhost:7123/metrics to see the metrics.
-
-Prometheus and Grafana can collect and display them. Their configuration is in the `monitoring/` folder:
-
 ### Database Setup
 
 Apply the EF Core migrations from the repository root:
@@ -99,6 +87,16 @@ cd WEB
 npm install
 npm run dev
 ```
+
+## Monitoring
+
+The API exposes Prometheus metrics at `/metrics` using `prometheus-net.AspNetCore`, reporting request counts, durations, and app/database health status.
+
+```bash
+dotnet run --project API --urls "https://0.0.0.0:7123"
+```
+
+Open `https://localhost:7123/metrics` to view raw metrics. Prometheus and Grafana configuration lives in `API/Monitoring/`.
 
 ## API Overview
 
@@ -155,10 +153,30 @@ Example response:
 
 ## Logging
 
-- `API/appsettings.json` sets log levels to `Information` (`Default`) and `Warning` (`Microsoft.AspNetCore`).
-- Services use structured `ILogger<T>` message templates across `Debug`, `Information`, `Warning`, and `Error` levels.
-- `AuthService` and `EmailService` log IDs, reasons, subjects, and recipient domains (`RecipientDomain`) rather than passwords, verification codes, or full email addresses.
-- `ApplicationDbContext` in `API/DependencyInjection.cs` logs EF Core SQL activity to stdout via `.LogTo(Console.WriteLine, LogLevel.Information).EnableSensitiveDataLogging()`.
+Serilog (`WriteTo.Console()` and `WriteTo.GrafanaLoki("http://localhost:3100")`) sends structured logs labeled `app="portfolio-api"` to Loki. `API/appsettings.json` sets the default level to `Information` and overrides `Microsoft.AspNetCore`, `Microsoft.EntityFrameworkCore`, and `System` to `Warning`. Services (`AuthService`, `EmailService`) do not log passwords, verification codes, or full email addresses.
+
+Start the monitoring stack (Prometheus, Loki, Grafana):
+
+```bash
+cd API/Monitoring
+docker compose up -d
+```
+
+Start the API from the repository root:
+
+```bash
+dotnet run --project API --urls "https://0.0.0.0:7123"
+```
+
+Open Grafana at `http://localhost:3001` and navigate to the pre-provisioned **API Logs** dashboard (`http://localhost:3001/d/api-logs/api-logs`).
+
+Example LogQL queries:
+
+```logql
+{app="portfolio-api"}
+{app="portfolio-api", level="error"}
+{app="portfolio-api"} |= "login"
+```
 
 ## Tests and CI
 
@@ -181,6 +199,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every `push` to `master` and
 ```text
 personal-portfolio/
 ├── API/                        # ASP.NET Core 10 Web API (Controllers, Services, Infrastructure, Entities, Dtos, Common)
+│   └── Monitoring/             # Docker Compose, Prometheus config, and Grafana provisioning
 ├── API_Test/                   # xUnit unit tests for API services
 ├── WEB/                        # React + TypeScript + Vite frontend
 ├── .github/workflows/ci.yml    # GitHub Actions CI pipeline

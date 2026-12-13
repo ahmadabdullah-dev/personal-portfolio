@@ -12,8 +12,7 @@ public static class DependencyInjection
     {
         services.AddDbContext<ApplicationDbContext>(opt =>
         {
-            opt.UseNpgsql(configuration.GetConnectionString("DefaultConnection"))
-            .LogTo(Console.WriteLine, LogLevel.Information).EnableSensitiveDataLogging();
+            opt.UseNpgsql(configuration.GetConnectionString("DefaultConnection"));
         });
 
         services.AddIdentity<IdentityUser, IdentityRole>(options =>
